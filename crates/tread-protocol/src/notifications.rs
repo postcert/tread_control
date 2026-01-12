@@ -18,6 +18,10 @@ pub enum Notification {
     StatusData { raw: Vec<u8> },
     /// Config info (0x0A).
     ConfigInfo { min_speed: u8, max_speed: u8 },
+    /// Heartbeat/keepalive (0x08) - sent frequently.
+    Heartbeat,
+    /// Belt status (0xE8) - 0=stopped, 1=running.
+    BeltStatus { running: bool },
     /// Unknown notification type.
     Unknown { cmd: u8, data: Vec<u8> },
 }
@@ -65,6 +69,16 @@ impl Notification {
                 Ok(Notification::ConfigInfo {
                     min_speed: data[3],
                     max_speed: data[4],
+                })
+            }
+            0x08 => {
+                // Heartbeat/keepalive - sent frequently, ignore content
+                Ok(Notification::Heartbeat)
+            }
+            0xE8 => {
+                // Belt status: A9 E8 01 [STATUS] [CHECKSUM]
+                Ok(Notification::BeltStatus {
+                    running: data[3] != 0,
                 })
             }
             _ => Ok(Notification::Unknown {

@@ -10,6 +10,8 @@ pub enum TreadmillState {
     Starting = 1,
     Running = 2,
     Stopping = 3,
+    Standby = 5,   // Observed when stopping - possibly standby/sleep mode
+    Idle = 6,      // Observed when stopping - possibly idle before full stop
 }
 
 impl TryFrom<u8> for TreadmillState {
@@ -21,6 +23,8 @@ impl TryFrom<u8> for TreadmillState {
             1 => Ok(TreadmillState::Starting),
             2 => Ok(TreadmillState::Running),
             3 => Ok(TreadmillState::Stopping),
+            5 => Ok(TreadmillState::Standby),
+            6 => Ok(TreadmillState::Idle),
             _ => Err(ProtocolError::InvalidState(value)),
         }
     }
@@ -33,6 +37,8 @@ impl fmt::Display for TreadmillState {
             TreadmillState::Starting => write!(f, "Starting"),
             TreadmillState::Running => write!(f, "Running"),
             TreadmillState::Stopping => write!(f, "Stopping"),
+            TreadmillState::Standby => write!(f, "Standby"),
+            TreadmillState::Idle => write!(f, "Idle"),
         }
     }
 }

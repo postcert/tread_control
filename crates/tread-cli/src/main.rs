@@ -65,14 +65,36 @@ async fn main() -> anyhow::Result<()> {
     // Spawn notification handler
     let notification_handle = tokio::spawn(async move {
         while let Some(notification) = notifications.next().await {
-            match notification {
+            match &notification {
                 Notification::SpeedUpdate(speed) => {
                     println!("Speed: {:.1} mph", speed.to_mph());
                 }
                 Notification::StateChange(state) => {
                     println!("State: {}", state);
                 }
-                _ => {}
+                Notification::StatusData { raw } => {
+                    // Log raw bytes and attempt to decode known fields
+                    let hex: String = raw.iter().map(|b| format!("{:02x}", b)).collect::<Vec<_>>().join(" ");
+                    let time_secs = if raw.len() > 4 { u16::from_le_bytes([raw[3], raw[4]]) } else { 0 };
+                    let distance = if raw.len() > 6 { u16::from_le_bytes([raw[5], raw[6]]) } else { 0 };
+                    let steps = if raw.len() > 9 { u16::from_le_bytes([raw[8], raw[9]]) } else { 0 };
+                    let calories = if raw.len() > 11 { u16::from_le_bytes([raw[10], raw[11]]) } else { 0 };
+                    println!("Status: time={}s dist={} steps={} cal={} | raw=[{}]",
+                             time_secs, distance, steps, calories, hex);
+                }
+                Notification::ConfigInfo { min_speed, max_speed } => {
+                    println!("Config: min={} max={}", min_speed, max_speed);
+                }
+                Notification::Heartbeat => {
+                    // Silently ignore heartbeat spam
+                }
+                Notification::BeltStatus { running } => {
+                    println!("Belt: {}", if *running { "moving" } else { "stopped" });
+                }
+                Notification::Unknown { cmd, data } => {
+                    let hex: String = data.iter().map(|b| format!("{:02x}", b)).collect::<Vec<_>>().join(" ");
+                    println!("Unknown(0x{:02x}): [{}]", cmd, hex);
+                }
             }
         }
     });
@@ -114,11 +136,13 @@ async fn interactive_mode(
     println!("  x     - stop belt");
     println!("  +/-   - increase/decrease speed by 0.1 mph");
     println!("  0-9   - set speed (0.6 + digit * 0.1)");
+    println!("  p     - poll status (time/distance/calories)");
     println!("  u     - toggle speed limit unlock");
     println!("  q     - quit");
     println!();
 
     let mut current_speed = 0.6_f32;
+    let mut is_running = false;
 
     let stdin = io::stdin();
     let mut stdout = io::stdout();
@@ -153,6 +177,7 @@ async fn interactive_mode(
             }
             "s" => {
                 controller.start().await?;
+                is_running = true;
                 tokio::time::sleep(std::time::Duration::from_millis(500)).await;
                 if let Err(e) = controller.set_speed(current_speed).await {
                     println!("Error: {}", e);
@@ -160,6 +185,15 @@ async fn interactive_mode(
             }
             "x" => {
                 controller.stop().await?;
+                is_running = false;
+            }
+            "p" => {
+                let state: u8 = if is_running { 2 } else { 0 };
+                println!("Polling status (state={}, speed={:.1})...", state, current_speed);
+                if let Err(e) = controller.poll_status_with(state, current_speed).await {
+                    println!("Poll error: {}", e);
+                }
+                // Note: Status response requires completing 0x08 handshake (not yet implemented)
             }
             "+" => {
                 let new_speed = (current_speed + 0.1).min(controller.max_speed());

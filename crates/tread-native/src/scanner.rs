@@ -6,10 +6,8 @@ use async_trait::async_trait;
 use btleplug::api::{Central, Peripheral as _, ScanFilter};
 use btleplug::platform::Adapter;
 use tokio::time;
-use uuid::Uuid;
 
 use tread_ble_trait::{BleError, DiscoveredDevice, TreadmillScanner};
-use tread_protocol::uuids;
 
 /// Native BLE scanner using btleplug.
 pub struct NativeScanner {
@@ -59,27 +57,35 @@ impl NativeScanner {
 #[async_trait]
 impl TreadmillScanner for NativeScanner {
     async fn scan(&self, duration_secs: u32) -> Result<Vec<DiscoveredDevice>, BleError> {
-        // Create filter for our service UUID
-        let service_uuid = Uuid::parse_str(uuids::SERVICE)
-            .map_err(|e| BleError::Platform(e.to_string()))?;
-
-        let filter = ScanFilter {
-            services: vec![service_uuid],
-        };
-
+        // Scan all devices - service UUID filtering doesn't work for all treadmills
+        // since they may not advertise the service UUID
         self.adapter
-            .start_scan(filter)
+            .start_scan(ScanFilter::default())
             .await
             .map_err(|e| BleError::ScanFailed(e.to_string()))?;
 
         time::sleep(Duration::from_secs(duration_secs as u64)).await;
 
-        let devices = self.collect_devices().await?;
+        let all_devices = self.collect_devices().await?;
 
         self.adapter
             .stop_scan()
             .await
             .map_err(|e| BleError::ScanFailed(e.to_string()))?;
+
+        // Filter to likely treadmills by name
+        let treadmill_names = ["esang", "goplus", "tread", "walk", "pad", "fitness"];
+        let devices: Vec<_> = all_devices
+            .into_iter()
+            .filter(|d| {
+                if let Some(ref name) = d.name {
+                    let lower = name.to_lowercase();
+                    treadmill_names.iter().any(|n| lower.contains(n))
+                } else {
+                    false
+                }
+            })
+            .collect();
 
         Ok(devices)
     }

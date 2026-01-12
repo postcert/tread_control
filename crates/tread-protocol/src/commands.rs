@@ -26,6 +26,9 @@ pub enum Command {
     Start,
     /// Stop the belt.
     Stop,
+    /// Poll for status data (time/distance/calories).
+    /// Args: (state, speed) - current state (0=stopped, 2=running) and speed.
+    PollStatus { state: u8, speed: Speed },
     /// Init sequence command (0-4).
     Init(u8),
 }
@@ -37,6 +40,10 @@ impl Command {
             Command::SetSpeed(speed) => build_command(0x01, &[0x01, speed.raw()]),
             Command::Start => build_command(0xA3, &[0x01, 0x01]),
             Command::Stop => build_command(0xA3, &[0x01, 0x00]),
+            Command::PollStatus { state, speed } => {
+                // A9 A0 03 [state] [speed] 00 [checksum]
+                build_command(0xA0, &[0x03, *state, speed.raw(), 0x00])
+            }
             Command::Init(step) => {
                 if (*step as usize) < INIT_SEQUENCE.len() {
                     INIT_SEQUENCE[*step as usize].to_vec()

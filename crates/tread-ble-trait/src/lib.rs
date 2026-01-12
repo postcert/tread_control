@@ -216,6 +216,33 @@ impl<C: TreadmillClient> TreadmillController<C> {
     pub async fn subscribe(&mut self) -> Result<NotificationStream, BleError> {
         self.client.subscribe().await
     }
+
+    /// Poll for status data (time/distance/calories).
+    /// The treadmill will respond with a StatusData notification.
+    /// Takes explicit state and speed_mph since controller state may not be up-to-date.
+    pub async fn poll_status_with(&self, state: u8, speed_mph: f32) -> Result<(), BleError> {
+        let speed = Speed::from_mph(speed_mph.max(0.6).min(7.5))
+            .unwrap_or_else(|_| Speed::from_raw(6));
+        self.client
+            .send_command(Command::PollStatus { state, speed })
+            .await
+    }
+
+    /// Poll for status data using controller's tracked state.
+    pub async fn poll_status(&self) -> Result<(), BleError> {
+        let state = match self.state {
+            TreadmillState::Stopped => 0,
+            TreadmillState::Starting => 1,
+            TreadmillState::Running => 2,
+            TreadmillState::Stopping => 3,
+            TreadmillState::Standby => 5,
+            TreadmillState::Idle => 6,
+        };
+        let speed = self.current_speed.unwrap_or_else(|| Speed::from_raw(6));
+        self.client
+            .send_command(Command::PollStatus { state, speed })
+            .await
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]

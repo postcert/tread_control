@@ -1,12 +1,13 @@
 //! BLE client for communicating with the treadmill.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use async_trait::async_trait;
-use btleplug::api::{Central, Characteristic, Peripheral as _, WriteType};
+use btleplug::api::{Central, Characteristic, Peripheral as _, ScanFilter, WriteType};
 use btleplug::platform::{Adapter, Peripheral};
 use futures::stream::StreamExt;
-use log::{debug, trace, warn};
+use log::{debug, info, trace, warn};
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
@@ -33,6 +34,34 @@ impl NativeClient {
     }
 
     async fn find_peripheral(&self, device_id: &str) -> Result<Peripheral, BleError> {
+        // First check if device is already known
+        let peripherals = self
+            .adapter
+            .peripherals()
+            .await
+            .map_err(|e| BleError::Platform(e.to_string()))?;
+
+        for peripheral in &peripherals {
+            if peripheral.id().to_string() == device_id {
+                return Ok(peripheral.clone());
+            }
+        }
+
+        // Device not found, scan for it
+        info!("Device not in cache, scanning for 5 seconds...");
+        self.adapter
+            .start_scan(ScanFilter::default())
+            .await
+            .map_err(|e| BleError::ScanFailed(e.to_string()))?;
+
+        tokio::time::sleep(Duration::from_secs(5)).await;
+
+        self.adapter
+            .stop_scan()
+            .await
+            .map_err(|e| BleError::ScanFailed(e.to_string()))?;
+
+        // Try again after scanning
         let peripherals = self
             .adapter
             .peripherals()
@@ -155,9 +184,10 @@ impl TreadmillClient for NativeClient {
 
         // Transform btleplug notifications to our Notification type
         let mapped_stream = stream.filter_map(|value_notification| async move {
+            trace!("Raw notification: {:02x?}", value_notification.value);
             match Notification::parse(&value_notification.value) {
                 Ok(notif) => {
-                    trace!("Received notification: {:?}", notif);
+                    trace!("Parsed notification: {:?}", notif);
                     Some(notif)
                 }
                 Err(e) => {
