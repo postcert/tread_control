@@ -2,12 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
     <title>Treadmill Control</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             max-width: 500px;
@@ -15,117 +13,7 @@
             padding: 20px;
             background: #1a1a2e;
             color: #eee;
-        }
-        h1 {
-            text-align: center;
-            color: #00d9ff;
-        }
-        .status {
-            background: #16213e;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 20px;
-        }
-        .status-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 8px 0;
-        }
-        .status-label {
-            color: #888;
-        }
-        .status-value {
-            font-weight: bold;
-            color: #00d9ff;
-        }
-        .status-value.disconnected {
-            color: #ff6b6b;
-        }
-        .status-value.connected {
-            color: #51cf66;
-        }
-        .controls {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        button {
-            padding: 15px 20px;
-            font-size: 16px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        button:hover:not(:disabled) {
-            transform: translateY(-2px);
-        }
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .btn-connect {
-            background: #00d9ff;
-            color: #1a1a2e;
-        }
-        .btn-start {
-            background: #51cf66;
-            color: #1a1a2e;
-        }
-        .btn-stop {
-            background: #ff6b6b;
-            color: #1a1a2e;
-        }
-        .speed-control {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: #16213e;
-            padding: 15px;
-            border-radius: 8px;
-        }
-        .speed-control label {
-            flex: 1;
-        }
-        .speed-control input {
-            width: 80px;
-            padding: 10px;
-            font-size: 16px;
-            border: none;
-            border-radius: 4px;
-            background: #0f3460;
-            color: #eee;
-        }
-        .btn-speed {
-            background: #e94560;
-            color: white;
-        }
-        .btn-row {
-            display: flex;
-            gap: 10px;
-        }
-        .btn-row button {
-            flex: 1;
-        }
-        .log {
-            background: #0f0f23;
-            border-radius: 8px;
-            padding: 15px;
-            margin-top: 20px;
-            max-height: 200px;
-            overflow-y: auto;
-            font-family: monospace;
-            font-size: 12px;
-        }
-        .log-entry {
-            margin: 4px 0;
-            color: #888;
-        }
-        .log-entry.notification {
-            color: #51cf66;
-        }
-        .log-entry.error {
-            color: #ff6b6b;
+            min-height: 100vh;
         }
         .warning {
             background: #ff6b6b22;
@@ -135,113 +23,318 @@
             margin-bottom: 20px;
             font-size: 14px;
         }
-        .safety-toggle {
+
+        /* Header */
+        .header {
             display: flex;
             align-items: center;
-            gap: 10px;
-            background: #16213e;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            justify-content: space-between;
+            margin-bottom: 20px;
         }
-        .safety-toggle.unlocked {
-            background: #ff6b6b22;
-            border: 1px solid #ff6b6b;
+        .header h1 {
+            color: #00d9ff;
+            font-size: 20px;
+            margin: 0;
         }
-        .safety-toggle input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            cursor: pointer;
+        .header-pills {
+            display: flex;
+            gap: 8px;
         }
-        .safety-toggle label {
-            cursor: pointer;
-            user-select: none;
-        }
-        .safety-toggle .unlock-warning {
-            color: #ff6b6b;
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: none;
+            background: #333;
+            color: #888;
             font-size: 12px;
-            margin-left: auto;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .pill:hover { background: #444; }
+        .pill:active { transform: scale(0.97); }
+        .pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+        }
+        .pill.active {
+            background: #51cf6622;
+            color: #51cf66;
+        }
+        .pill.active .dot { background: #51cf66; }
+        .pill.warning-active {
+            background: #ff6b6b22;
+            color: #ff6b6b;
+        }
+        .pill.warning-active .dot { background: #ff6b6b; }
+
+        /* Speed card */
+        .speed-card {
+            background: #16213e;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .speed-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .speed-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: none;
+            background: #333;
+            color: white;
+            font-size: 32px;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .speed-btn:hover { background: #444; }
+        .speed-btn:active { transform: scale(0.95); background: #555; }
+        .speed-value { text-align: center; }
+        .current-speed {
+            font-size: 80px;
+            font-weight: bold;
+            color: #00d9ff;
+            line-height: 1;
+        }
+        .speed-unit { font-size: 20px; color: #666; margin-left: 4px; }
+        .speed-state { font-size: 14px; color: #51cf66; margin-top: 4px; }
+        .speed-state.stopped { color: #888; }
+
+        /* Preset chips */
+        .preset-chips {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        .chip {
+            padding: 10px 14px;
+            border-radius: 20px;
+            border: 2px solid #333;
+            background: transparent;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .chip:hover { border-color: #555; color: #888; }
+        .chip:active { transform: scale(0.95); }
+        .chip.active {
+            border-color: #00d9ff;
+            background: #00d9ff22;
+            color: #00d9ff;
+        }
+
+        /* Action buttons */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .action-row {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-start {
+            flex: 1;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            background: #51cf66;
+            color: #1a1a2e;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-start:hover { background: #5fd974; }
+        .btn-start:active { transform: scale(0.98); }
+
+        .btn-stop {
+            flex: 2;
+            padding: 18px 24px;
+            font-size: 22px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            background: #ff0000;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.15s;
+        }
+        .btn-stop:hover { background: #ee0000; }
+        .btn-stop:active { transform: scale(0.98); }
+
+        /* View states */
+        .view-control { display: none; }
+        .connected .view-control { display: block; }
+        .connect-prompt {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .connect-prompt p { margin: 10px 0; }
+        .connected .connect-prompt { display: none; }
+
+        /* Shortcut hints */
+        .shortcut-hint {
+            text-align: center;
+            font-size: 11px;
+            color: #444;
+            margin-top: 16px;
+        }
+        .shortcut-hint kbd {
+            background: #333;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        /* Log */
+        .log-container { margin-top: 20px; }
+        .log-toggle {
+            background: none;
+            border: 1px solid #333;
+            color: #555;
+            font-size: 12px;
+            padding: 8px 12px;
+            width: 100%;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .log-toggle:hover { border-color: #444; color: #666; }
+        .log {
             display: none;
+            background: #0f0f23;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 11px;
         }
-        .safety-toggle.unlocked .unlock-warning {
-            display: inline;
-        }
+        .log.visible { display: block; }
+        .log-entry { margin: 3px 0; color: #666; }
+        .log-entry.notification { color: #51cf66; }
+        .log-entry.error { color: #ff6b6b; }
     </style>
 </head>
 <body>
-    <h1>Treadmill Control</h1>
+    <div class="header">
+        <h1>Treadmill Control</h1>
+        <div class="header-pills">
+            <button class="pill" id="pill-speed" onclick="handleSpeedPillClick()">
+                <span class="dot"></span>
+                <span>2.5 max</span>
+            </button>
+            <button class="pill" id="pill-connect" onclick="handleConnectPillClick()">
+                <span class="dot"></span>
+                <span>Connect</span>
+            </button>
+        </div>
+    </div>
 
     <div class="warning" id="warning" style="display: none;">
-        Web Bluetooth is not supported in this browser. Please use Chrome, Edge, or Opera on desktop, or Chrome on Android.
+        Web Bluetooth is not supported in this browser. Use Chrome, Edge, or Opera.
     </div>
 
-    <div class="status">
-        <div class="status-row">
-            <span class="status-label">Connection</span>
-            <span class="status-value disconnected" id="connection-status">Disconnected</span>
-        </div>
-        <div class="status-row">
-            <span class="status-label">State</span>
-            <span class="status-value" id="state-status">-</span>
-        </div>
-        <div class="status-row">
-            <span class="status-label">Speed</span>
-            <span class="status-value" id="speed-status">-</span>
-        </div>
-    </div>
-
-    <div class="safety-toggle" id="safety-toggle">
-        <input type="checkbox" id="unlock-speed" onchange="handleUnlockToggle()">
-        <label for="unlock-speed">Unlock full speed range (2.5+ mph)</label>
-        <span class="unlock-warning">UNLOCKED</span>
-    </div>
-
-    <div class="controls">
-        <button class="btn-connect" id="btn-connect" onclick="handleConnect()">
-            Connect
-        </button>
-
-        <div class="btn-row">
-            <button class="btn-start" id="btn-start" onclick="handleStart()" disabled>
-                Start
-            </button>
-            <button class="btn-stop" id="btn-stop" onclick="handleStop()" disabled>
-                Stop
-            </button>
+    <div id="app">
+        <!-- Connect Prompt (shown when not connected) -->
+        <div class="connect-prompt">
+            <p>Tap <strong>Connect</strong> in the header to pair with your treadmill</p>
         </div>
 
-        <div class="speed-control">
-            <label for="speed">Speed (MPH):</label>
-            <input type="number" id="speed" min="0.6" max="2.5" step="0.1" value="1.0">
-            <button class="btn-speed" id="btn-set-speed" onclick="handleSetSpeed()" disabled>
-                Set
-            </button>
-        </div>
+        <!-- Control View (shown when connected) -->
+        <div class="view-control">
+            <div class="speed-card">
+                <div class="speed-main">
+                    <button class="speed-btn" onclick="adjustSpeed(-0.1)">−</button>
+                    <div class="speed-value">
+                        <div>
+                            <span class="current-speed" id="display-speed">0.0</span><span class="speed-unit">mph</span>
+                        </div>
+                        <div class="speed-state stopped" id="state-status">Stopped</div>
+                    </div>
+                    <button class="speed-btn" onclick="adjustSpeed(0.1)">+</button>
+                </div>
+                <div class="preset-chips">
+                    <button class="chip" onclick="setPresetSpeed(0.75)">0.75</button>
+                    <button class="chip" onclick="setPresetSpeed(1.0)">1.0</button>
+                    <button class="chip" onclick="setPresetSpeed(1.25)">1.25</button>
+                    <button class="chip" onclick="setPresetSpeed(1.5)">1.5</button>
+                    <button class="chip" onclick="setPresetSpeed(2.0)">2.0</button>
+                </div>
+            </div>
 
-        <div class="btn-row">
-            <button class="btn-speed" id="btn-dec" onclick="adjustSpeed(-0.1)" disabled>
-                - 0.1
-            </button>
-            <button class="btn-speed" id="btn-inc" onclick="adjustSpeed(0.1)" disabled>
-                + 0.1
-            </button>
+            <div class="controls">
+                <div class="action-row">
+                    <button class="btn-start" onclick="handleStart()">Start</button>
+                    <button class="btn-stop" onclick="handleStop()">Stop</button>
+                </div>
+            </div>
+
+            <div class="shortcut-hint">
+                <kbd>Space</kbd> Start/Stop &nbsp;
+                <kbd>←</kbd><kbd>→</kbd> Speed &nbsp;
+                <kbd>1</kbd>-<kbd>5</kbd> Presets
+            </div>
         </div>
     </div>
 
-    <div class="log" id="log"></div>
+    <div class="log-container">
+        <button class="log-toggle" onclick="toggleLog()">Show Log</button>
+        <div class="log" id="log"></div>
+    </div>
 
     <script type="module">
         import init, { TreadmillApi } from './pkg/tread_wasm.js';
 
         let api = null;
         let currentSpeed = 1.0;
+        let isRunning = false;
+        let wakeLock = null;
         const SAFETY_SPEED_LIMIT = 2.5;
         const MAX_SPEED = 7.5;
 
         // Check for Web Bluetooth support
         if (!navigator.bluetooth) {
             document.getElementById('warning').style.display = 'block';
-            document.getElementById('btn-connect').disabled = true;
+        }
+
+        // Wake Lock
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    log('Screen wake lock active');
+                } catch (e) {
+                    log('Wake lock failed: ' + e.message);
+                }
+            }
+        }
+
+        function releaseWakeLock() {
+            if (wakeLock) {
+                wakeLock.release();
+                wakeLock = null;
+            }
         }
 
         function log(message, type = '') {
@@ -254,29 +347,89 @@
         }
 
         function setConnected(connected) {
-            const status = document.getElementById('connection-status');
-            status.textContent = connected ? 'Connected' : 'Disconnected';
-            status.className = `status-value ${connected ? 'connected' : 'disconnected'}`;
-
-            document.getElementById('btn-connect').textContent = connected ? 'Disconnect' : 'Connect';
-            document.getElementById('btn-start').disabled = !connected;
-            document.getElementById('btn-stop').disabled = !connected;
-            document.getElementById('btn-set-speed').disabled = !connected;
-            document.getElementById('btn-dec').disabled = !connected;
-            document.getElementById('btn-inc').disabled = !connected;
+            const app = document.getElementById('app');
+            const pill = document.getElementById('pill-connect');
+            if (connected) {
+                app.classList.add('connected');
+                pill.classList.add('active');
+                pill.querySelector('span:last-child').textContent = 'Connected';
+                requestWakeLock();
+            } else {
+                app.classList.remove('connected');
+                pill.classList.remove('active');
+                pill.querySelector('span:last-child').textContent = 'Connect';
+                releaseWakeLock();
+                document.getElementById('display-speed').textContent = '0.0';
+                updateState('Stopped');
+                isRunning = false;
+            }
         }
+
+        function setSpeedUnlocked(unlocked) {
+            const pill = document.getElementById('pill-speed');
+            if (unlocked) {
+                pill.classList.add('warning-active');
+                pill.querySelector('span:last-child').textContent = '7.5 max';
+            } else {
+                pill.classList.remove('warning-active');
+                pill.querySelector('span:last-child').textContent = '2.5 max';
+            }
+        }
+
+        function updateState(state) {
+            const el = document.getElementById('state-status');
+            el.textContent = state;
+            el.classList.toggle('stopped', state === 'Stopped');
+            isRunning = (state === 'Running' || state === 'Starting');
+        }
+
+        function updatePresetHighlight() {
+            document.querySelectorAll('.chip').forEach(c => {
+                c.classList.toggle('active', parseFloat(c.textContent) === currentSpeed);
+            });
+        }
+
+        window.toggleLog = function() {
+            const log = document.getElementById('log');
+            const btn = document.querySelector('.log-toggle');
+            log.classList.toggle('visible');
+            btn.textContent = log.classList.contains('visible') ? 'Hide Log' : 'Show Log';
+        };
+
+        window.handleConnectPillClick = async function() {
+            if (api && api.is_connected()) {
+                // Disconnect
+                api.disconnect();
+                setConnected(false);
+                log('Disconnected');
+            } else {
+                // Connect
+                if (!api) await initialize();
+                try {
+                    log('Requesting device...');
+                    const deviceId = await api.request_device();
+                    log(`Device: ${deviceId}`);
+                    log('Connecting...');
+                    await api.connect();
+                    setConnected(true);
+                    log('Connected!');
+                    await api.subscribe(handleNotification);
+                } catch (e) {
+                    log(`Connection error: ${e}`, 'error');
+                    setConnected(false);
+                }
+            }
+        };
 
         function handleNotification(message) {
             log(message, 'notification');
-
             if (message.startsWith('speed:')) {
                 const speed = parseFloat(message.split(':')[1]);
-                document.getElementById('speed-status').textContent = `${speed.toFixed(1)} mph`;
+                document.getElementById('display-speed').textContent = speed.toFixed(1);
                 currentSpeed = speed;
-                document.getElementById('speed').value = speed.toFixed(1);
+                updatePresetHighlight();
             } else if (message.startsWith('state:')) {
-                const state = message.split(':')[1];
-                document.getElementById('state-status').textContent = state;
+                updateState(message.split(':')[1]);
             }
         }
 
@@ -290,41 +443,10 @@
             }
         }
 
-        window.handleConnect = async function() {
-            if (!api) {
-                await initialize();
-            }
-
-            if (api.is_connected()) {
-                api.disconnect();
-                setConnected(false);
-                log('Disconnected');
-                return;
-            }
-
-            try {
-                log('Requesting device...');
-                const deviceId = await api.request_device();
-                log(`Device selected: ${deviceId}`);
-
-                log('Connecting...');
-                await api.connect();
-                setConnected(true);
-                log('Connected!');
-
-                // Subscribe to notifications
-                await api.subscribe(handleNotification);
-                log('Subscribed to notifications');
-            } catch (e) {
-                log(`Connection error: ${e}`, 'error');
-                setConnected(false);
-            }
-        };
-
         window.handleStart = async function() {
             try {
                 await api.start();
-                log('Start command sent');
+                log('Start sent');
             } catch (e) {
                 log(`Start error: ${e}`, 'error');
             }
@@ -333,86 +455,125 @@
         window.handleStop = async function() {
             try {
                 await api.stop();
-                log('Stop command sent');
+                log('Stop sent');
             } catch (e) {
                 log(`Stop error: ${e}`, 'error');
             }
         };
 
-        window.handleSetSpeed = async function() {
-            const speed = parseFloat(document.getElementById('speed').value);
-            const maxSpeed = api && !api.is_speed_limited() ? MAX_SPEED : SAFETY_SPEED_LIMIT;
-            if (speed < 0.6 || speed > maxSpeed) {
-                log(`Speed must be between 0.6 and ${maxSpeed.toFixed(1)} mph`, 'error');
-                return;
-            }
-            try {
-                await api.set_speed(speed);
-                currentSpeed = speed;
-                log(`Speed set to ${speed.toFixed(1)} mph`);
-            } catch (e) {
-                log(`Set speed error: ${e}`, 'error');
-            }
-        };
-
         window.adjustSpeed = async function(delta) {
             const maxSpeed = api && !api.is_speed_limited() ? MAX_SPEED : SAFETY_SPEED_LIMIT;
-            let newSpeed = currentSpeed + delta;
-            newSpeed = Math.max(0.6, Math.min(maxSpeed, newSpeed));
+            let newSpeed = Math.max(0.6, Math.min(maxSpeed, currentSpeed + delta));
             newSpeed = Math.round(newSpeed * 10) / 10;
-
             try {
                 await api.set_speed(newSpeed);
                 currentSpeed = newSpeed;
-                document.getElementById('speed').value = newSpeed.toFixed(1);
-                log(`Speed adjusted to ${newSpeed.toFixed(1)} mph`);
+                document.getElementById('display-speed').textContent = newSpeed.toFixed(1);
+                updatePresetHighlight();
+                log(`Speed: ${newSpeed.toFixed(1)} mph`);
             } catch (e) {
-                log(`Adjust speed error: ${e}`, 'error');
+                log(`Speed error: ${e}`, 'error');
             }
         };
 
-        window.handleUnlockToggle = function() {
-            const checkbox = document.getElementById('unlock-speed');
-            const toggle = document.getElementById('safety-toggle');
-            const speedInput = document.getElementById('speed');
+        window.setPresetSpeed = async function(speed) {
+            try {
+                await api.set_speed(speed);
+                currentSpeed = speed;
+                document.getElementById('display-speed').textContent = speed.toFixed(1);
+                updatePresetHighlight();
+                log(`Speed: ${speed.toFixed(1)} mph`);
+            } catch (e) {
+                log(`Speed error: ${e}`, 'error');
+            }
+        };
 
-            if (checkbox.checked) {
-                // Attempting to unlock - show confirmation
+        window.handleSpeedPillClick = function() {
+            const pill = document.getElementById('pill-speed');
+            const isUnlocked = pill.classList.contains('warning-active');
+
+            if (!isUnlocked) {
+                // Trying to unlock
                 const confirmed = confirm(
-                    'Are you sure you want to unlock the full speed range?\n\n' +
-                    'Higher speeds (above 2.5 mph) can be dangerous.\n' +
-                    'Only unlock if you are experienced and the area is clear.'
+                    'Unlock full speed range?\n\n' +
+                    'Speeds above 2.5 mph can be dangerous.\n' +
+                    'Only unlock if experienced and area is clear.'
                 );
-
-                if (!confirmed) {
-                    checkbox.checked = false;
-                    return;
-                }
-
-                // Unlock speed
-                if (api) {
-                    api.unlock_speed();
-                }
-                toggle.classList.add('unlocked');
-                speedInput.max = MAX_SPEED;
-                log('Speed limit UNLOCKED - max 7.5 mph', 'error');
+                if (!confirmed) return;
+                if (api) api.unlock_speed();
+                setSpeedUnlocked(true);
+                log('Speed UNLOCKED - max 7.5 mph', 'error');
             } else {
-                // Lock speed
-                if (api) {
-                    api.lock_speed();
+                // Lock it back
+                if (api) api.lock_speed();
+                setSpeedUnlocked(false);
+                // Clamp current speed if needed
+                if (currentSpeed > SAFETY_SPEED_LIMIT) {
+                    setPresetSpeed(SAFETY_SPEED_LIMIT);
                 }
-                toggle.classList.remove('unlocked');
-                speedInput.max = SAFETY_SPEED_LIMIT;
-
-                // Clamp current speed input if above limit
-                if (parseFloat(speedInput.value) > SAFETY_SPEED_LIMIT) {
-                    speedInput.value = SAFETY_SPEED_LIMIT.toFixed(1);
-                }
-                log('Speed limit enabled - max 2.5 mph');
+                log('Speed limited - max 2.5 mph');
             }
         };
 
-        // Initialize on load
+        // Keyboard shortcuts
+        document.addEventListener('keydown', async function(e) {
+            if (e.target.tagName === 'INPUT') return;
+            if (!api || !api.is_connected()) return;
+
+            switch (e.code) {
+                case 'Space':
+                    e.preventDefault();
+                    isRunning ? await handleStop() : await handleStart();
+                    break;
+                case 'ArrowRight':
+                case 'ArrowUp':
+                    e.preventDefault();
+                    await adjustSpeed(0.1);
+                    break;
+                case 'ArrowLeft':
+                case 'ArrowDown':
+                    e.preventDefault();
+                    await adjustSpeed(-0.1);
+                    break;
+                case 'Digit1':
+                case 'Numpad1':
+                    e.preventDefault();
+                    await setPresetSpeed(0.75);
+                    break;
+                case 'Digit2':
+                case 'Numpad2':
+                    e.preventDefault();
+                    await setPresetSpeed(1.0);
+                    break;
+                case 'Digit3':
+                case 'Numpad3':
+                    e.preventDefault();
+                    await setPresetSpeed(1.25);
+                    break;
+                case 'Digit4':
+                case 'Numpad4':
+                    e.preventDefault();
+                    await setPresetSpeed(1.5);
+                    break;
+                case 'Digit5':
+                case 'Numpad5':
+                    e.preventDefault();
+                    await setPresetSpeed(2.0);
+                    break;
+                case 'Escape':
+                    e.preventDefault();
+                    await handleStop();
+                    break;
+            }
+        });
+
+        // Re-acquire wake lock
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible' && api && api.is_connected()) {
+                await requestWakeLock();
+            }
+        });
+
         initialize();
     </script>
 </body>
