@@ -4,6 +4,8 @@ Controller for EsangLinker/GoPlus treadmill.
 Phone app requires location + login so I've lazily llm'ed up a quick solution.
 Will be adding tracking, timeouts, etc and at least a simple iOS application next.
 
+**Web App:** https://postcert.github.io/tread_control/
+
 ## Safety
 
 **Use at your own risk.**
