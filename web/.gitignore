@@ -1,0 +1,5 @@
+# Generated WASM build output
+pkg/
+
+# Virtual environment
+.venv/

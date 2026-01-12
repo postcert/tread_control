@@ -1,0 +1,37 @@
+# Virtual environment
+.venv/
+venv/
+
+# Direnv
+.direnv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+python/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+
+# Rust
+target/
+crates/tread-wasm/target/
+crates/tread-wasm/Cargo.lock
+
+# Nix
+flake.lock
+
+# Captures (may contain sensitive BLE addresses)
+*.pcapng

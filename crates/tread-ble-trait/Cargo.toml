@@ -1,0 +1,11 @@
+[package]
+name = "tread-ble-trait"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tread-protocol = { path = "../tread-protocol" }
+async-trait.workspace = true
+futures.workspace = true
+thiserror.workspace = true
+tokio.workspace = true

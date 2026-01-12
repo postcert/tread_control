@@ -1,0 +1,7 @@
+# Enable unstable Web Bluetooth APIs for WASM builds
+[target.wasm32-unknown-unknown]
+rustflags = ["--cfg=web_sys_unstable_apis"]
+
+[alias]
+build-wasm = "build --target wasm32-unknown-unknown -p tread-wasm"
+build-native = "build -p tread-cli"

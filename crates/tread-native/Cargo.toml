@@ -1,0 +1,14 @@
+[package]
+name = "tread-native"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tread-protocol = { path = "../tread-protocol" }
+tread-ble-trait = { path = "../tread-ble-trait" }
+btleplug = "0.11"
+tokio.workspace = true
+async-trait.workspace = true
+futures.workspace = true
+uuid = "1"
+log.workspace = true

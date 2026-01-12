@@ -1,0 +1,10 @@
+[package]
+name = "tread-protocol"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+
+[features]
+default = ["std"]
+std = []

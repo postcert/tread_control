@@ -1,0 +1,23 @@
+[package]
+name = "tread-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "tread-control"
+path = "src/main.rs"
+
+[[bin]]
+name = "tread-scan"
+path = "src/scan.rs"
+
+[dependencies]
+tread-protocol = { path = "../tread-protocol" }
+tread-ble-trait = { path = "../tread-ble-trait" }
+tread-native = { path = "../tread-native" }
+tokio.workspace = true
+futures.workspace = true
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+log.workspace = true
+env_logger.workspace = true
